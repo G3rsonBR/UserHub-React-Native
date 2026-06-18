@@ -41,3 +41,8 @@ app-example
 # generated native folders
 /ios
 /android
+
+# tool-specific configs
+.agents/
+.cursor/
+.windsurf/

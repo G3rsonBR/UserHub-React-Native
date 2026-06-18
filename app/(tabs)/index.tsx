@@ -1,98 +1,151 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity } from 'react-native'
+import { router } from 'expo-router'
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { ThemedText } from '@/components/themed-text'
+import { ThemedView } from '@/components/themed-view'
+import { CardPerfil } from '@/components/card-perfil'
+import { useFavoritos } from '@/contexts/favoritos-context'
+
+const perfis = [
+  {
+    id: 'home-1',
+    nome: 'Ana Silva',
+    bio: 'Desenvolvedora mobile apaixonada por React Native',
+    imagem: 'https://i.pravatar.cc/200?u=ana',
+  },
+  {
+    id: 'home-2',
+    nome: 'Carlos Oliveira',
+    bio: 'Designer de interfaces e amante de UX',
+    imagem: 'https://i.pravatar.cc/200?u=carlos',
+  },
+  {
+    id: 'home-3',
+    nome: 'Marina Costa',
+    bio: 'Engenheira de software e entusiasta de código aberto',
+    imagem: 'https://i.pravatar.cc/200?u=marina',
+  },
+]
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const { isFavorito, toggleFavorito } = useFavoritos()
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
+  return (
+    <ThemedView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ThemedText type="title" style={styles.greeting}>
+          Olá, eu sou G3rsonBR
         </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
+        <ThemedText type="subtitle" style={styles.learning}>
+          Programador web & mobile
         </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
+        <ThemedText style={styles.hobby}>
+          Meu hobby favorito: Resolver problemas complexos
+        </ThemedText>
+
+        <ThemedText type="subtitle" style={styles.sectionTitle}>
+          Descubra no UserHub:
+        </ThemedText>
+        <ThemedText style={styles.sectionSubtitle}>
+          Essa aplicação será utilizada para listagem de perfil de usuários que possam te interessar.
+        </ThemedText>
+
+        <ThemedView style={styles.cardsContainer}>
+          {perfis.map((perfil) => (
+            <CardPerfil
+              key={perfil.id}
+              nome={perfil.nome}
+              bio={perfil.bio}
+              imagem={perfil.imagem}
+              favoritado={isFavorito(perfil.id, 'perfil')}
+              onToggleFavorito={() =>
+                toggleFavorito({
+                  id: perfil.id,
+                  nome: perfil.nome,
+                  bio: perfil.bio,
+                  imagem: perfil.imagem,
+                  tipo: 'perfil',
+                })
+              }
+            />
+          ))}
+        </ThemedView>
+
+        <TouchableOpacity
+          style={styles.verPerfisButton}
+          onPress={() => router.push('/perfil')}
+        >
+          <ThemedText style={styles.verPerfisButtonText}>Veja +</ThemedText>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.apiButton}
+          onPress={() => router.push('/usuarios')}
+        >
+          <ThemedText style={styles.apiButtonText}>Usuários via API</ThemedText>
+        </TouchableOpacity>
+      </ScrollView>
+    </ThemedView>
+  )
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  container: {
+    flex: 1,
+  },
+  scrollContent: {
     alignItems: 'center',
-    gap: 8,
+    padding: 16,
+    paddingTop: 64,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  greeting: {
+    marginBottom: 16,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  learning: {
+    marginBottom: 12,
   },
-});
+  hobby: {
+    fontSize: 18,
+    marginBottom: 32,
+  },
+  sectionTitle: {
+    marginBottom: 4,
+    alignSelf: 'flex-start',
+  },
+  sectionSubtitle: {
+    fontSize: 14,
+    marginBottom: 24,
+    alignSelf: 'flex-start',
+  },
+  cardsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 16,
+  },
+  verPerfisButton: {
+    backgroundColor: '#0a7ea4',
+    paddingVertical: 14,
+    paddingHorizontal: 32,
+    borderRadius: 10,
+    marginTop: 8,
+    marginBottom: 32,
+  },
+  verPerfisButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  apiButton: {
+    backgroundColor: '#28a745',
+    paddingVertical: 14,
+    paddingHorizontal: 32,
+    borderRadius: 10,
+    marginBottom: 48,
+  },
+  apiButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+})
